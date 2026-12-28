@@ -22,7 +22,7 @@
     <!-- config for our rust wasm binary. go to https://trunkrs.dev/assets/#rust for more customization -->
     
 <script type="module">
-async function __trunkInitializer(init, source, sourceSize, initializer, initWithObject) {
+async function __trunkInitializer(init, source, sourceSize, initializer, initWithObject, compressAlgorithm) {
   if (initializer === undefined) {
     return await init(initWithObject ? { module_or_path: source } : source);
   }
@@ -35,7 +35,6 @@ async function __trunkInitializer(init, source, sourceSize, initializer, initWit
 
   const response = fetch(source)
       .then((response) => {
-        const reader = response.body.getReader();
         const headers = response.headers;
         const status = response.status;
         const statusText = response.statusText;
@@ -43,12 +42,23 @@ async function __trunkInitializer(init, source, sourceSize, initializer, initWit
         const total = sourceSize;
         let current = 0;
 
+        let reader = undefined;
+        if (compressAlgorithm) {
+          reader = response.body.pipeThrough(new DecompressionStream(compressAlgorithm)).getReader();
+        } else {
+          reader = response.body.getReader();
+        }
+
         const stream = new ReadableStream({
           start(controller) {
             function push() {
               reader.read().then(({done, value}) => {
                 if (done) {
-                  onProgress?.({current: total, total});
+                  // With compression, `current` counts decompressed bytes and is not comparable to `total`.
+                  // Without it, a stream which ended early must not be reported as complete.
+                  if (compressAlgorithm || current >= total) {
+                    onProgress?.({current: total, total});
+                  }
                   controller.close();
                   return;
                 }
@@ -57,7 +67,7 @@ async function __trunkInitializer(init, source, sourceSize, initializer, initWit
                 onProgress?.({current, total});
                 controller.enqueue(value);
                 push();
-              });
+              }, (error) => controller.error(error));
             }
 
             push();
@@ -87,13 +97,18 @@ async function __trunkInitializer(init, source, sourceSize, initializer, initWit
 }
 
 
-import init, * as bindings from '/icu_tool-944da62d3a4a99c2.js';
-import initializer from '/87dbd17553762762-loader.js';
-
-const wasm = await __trunkInitializer(init, '/icu_tool-944da62d3a4a99c2_bg.wasm', 20284327, initializer(), true);
-
+import init, * as bindings from '/icu_tool-da4b82451ae3e2f1.js';
+import initializer from '/loader-87dbd17553762762.js';
 
 window.wasmBindings = bindings;
+
+let wasm;
+try {
+    wasm = await __trunkInitializer(init, '/icu_tool-f9e93651d052e8f1_bg.wasm', 20657029, initializer(), true);
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
 
 
 dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
@@ -281,7 +296,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             }
         }
     </style>
-<link rel="modulepreload" href="/icu_tool-944da62d3a4a99c2.js" crossorigin="anonymous" integrity="sha384-zFFUCer2KTgwxnCxxYTuIrXb+N+LRrlMoYRm0UWnBA9t6ZsqcS9Jq+xfc5pNWCmD"><link rel="modulepreload" href="/87dbd17553762762-loader.js" crossorigin="anonymous" integrity="sha384-g4Bd2Dp/nPtLWdyFblWEB2rLAdn4cwjvAbAqCYDG5fJkGlpDsYNR5Csb3zgZEWeK"><link rel="preload" href="/icu_tool-944da62d3a4a99c2_bg.wasm" crossorigin="anonymous" integrity="sha384-/7pnc6MouLY/chHj3UX3434YZfeFGOFHUA66HfhujTSvnKYq/LCHNgJZ4ZkROmYB" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/icu_tool-da4b82451ae3e2f1.js" crossorigin="anonymous" integrity="sha384-AzUDL/7Fs6GCLNa6wsffE6+ZRDj5BNsu/GvI6pPFTAkMVI4yLDXGM/FExz9vsdCw"><link rel="modulepreload" href="/loader-87dbd17553762762.js" crossorigin="anonymous" integrity="sha384-g4Bd2Dp/nPtLWdyFblWEB2rLAdn4cwjvAbAqCYDG5fJkGlpDsYNR5Csb3zgZEWeK"><link rel="preload" href="/icu_tool-f9e93651d052e8f1_bg.wasm" crossorigin="anonymous" integrity="sha384-Eg0pwxzdAib5TvHMCsORIcsMxQy9KoNBbMm6FYfTjEXtlgKSznnJv+n9qtoVua7e" as="fetch" type="application/wasm"></head>
 
 <body>
     <!-- The WASM code will resize the canvas dynamically -->
