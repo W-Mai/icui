@@ -97,14 +97,14 @@ async function __trunkInitializer(init, source, sourceSize, initializer, initWit
 }
 
 
-import init, * as bindings from '/icu_tool-da4b82451ae3e2f1.js';
+import init, * as bindings from '/icu_tool-1f38844fca991eda.js';
 import initializer from '/loader-87dbd17553762762.js';
 
 window.wasmBindings = bindings;
 
 let wasm;
 try {
-    wasm = await __trunkInitializer(init, '/icu_tool-f9e93651d052e8f1_bg.wasm', 20657029, initializer(), true);
+    wasm = await __trunkInitializer(init, '/icu_tool-de33dde58d74520a_bg.wasm', 20799865, initializer(), true);
 } catch (error) {
     dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
     throw error;
@@ -296,7 +296,7 @@ dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
             }
         }
     </style>
-<link rel="modulepreload" href="/icu_tool-da4b82451ae3e2f1.js" crossorigin="anonymous" integrity="sha384-AzUDL/7Fs6GCLNa6wsffE6+ZRDj5BNsu/GvI6pPFTAkMVI4yLDXGM/FExz9vsdCw"><link rel="modulepreload" href="/loader-87dbd17553762762.js" crossorigin="anonymous" integrity="sha384-g4Bd2Dp/nPtLWdyFblWEB2rLAdn4cwjvAbAqCYDG5fJkGlpDsYNR5Csb3zgZEWeK"><link rel="preload" href="/icu_tool-f9e93651d052e8f1_bg.wasm" crossorigin="anonymous" integrity="sha384-Eg0pwxzdAib5TvHMCsORIcsMxQy9KoNBbMm6FYfTjEXtlgKSznnJv+n9qtoVua7e" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="/icu_tool-1f38844fca991eda.js" crossorigin="anonymous" integrity="sha384-/zGa2tzLBKEgVrwsynOVAVQ9UrXYRUwVkdWDupbUozvExRK2CBot9rtcb/EISEBL"><link rel="modulepreload" href="/loader-87dbd17553762762.js" crossorigin="anonymous" integrity="sha384-g4Bd2Dp/nPtLWdyFblWEB2rLAdn4cwjvAbAqCYDG5fJkGlpDsYNR5Csb3zgZEWeK"><link rel="preload" href="/icu_tool-de33dde58d74520a_bg.wasm" crossorigin="anonymous" integrity="sha384-ONTIpw5x0vqg9R6u98rgEMsQLKC16Gs5oXgCBW5zMb4KCCAWXTGlboevFq6Hh9b2" as="fetch" type="application/wasm"></head>
 
 <body>
     <!-- The WASM code will resize the canvas dynamically -->
